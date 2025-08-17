@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shark Funded Consistency Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9fafb; color: #222; padding: 20px; }
+    .container { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    h1 { text-align: center; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select { width: 100%; padding: 10px; margin-top: 5px; border-radius: 8px; border: 1px solid #ccc; }
+    button { margin-top: 20px; padding: 12px; width: 100%; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #1e40af; }
+    .result { margin-top: 20px; padding: 15px; border-radius: 8px; font-weight: bold; }
+    .pass { background: #dcfce7; color: #166534; }
+    .fail { background: #fee2e2; color: #991b1b; }
+    .rules { margin-top: 30px; padding: 15px; background: #f3f4f6; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Shark Funded Consistency Calculator</h1><label for="accountType">Select Account Type:</label>
+<select id="accountType">
+  <option value="instant">Instant (Funded – 15%)</option>
+  <option value="1step">1-Step Challenge (45%)</option>
+  <option value="2step">2-Step Challenge (45%)</option>
+</select>
+
+<label for="balance">Account Balance ($):</label>
+<input type="number" id="balance" placeholder="Enter account balance">
+
+<label for="profit">Total Profit ($):</label>
+<input type="number" id="profit" placeholder="Enter total profit">
+
+<label for="biggest">Biggest Trade Profit ($):</label>
+<input type="number" id="biggest" placeholder="Enter biggest winning trade">
+
+<button onclick="calculate()">Check Consistency</button>
+
+<div id="output" class="result"></div>
+
+<div class="rules">
+  <h3>📜 Consistency Rules</h3>
+  <p><b>Instant Account (Funded):</b> Biggest winning trade must be ≤ <b>15% of total profit</b> to withdraw rewards.</p>
+  <p><b>1-Step Challenge:</b> Biggest trade ≤ <b>45% of Profit Target</b>. Profit Target = Balance × 8%. (Rule applies only during challenge, not funded stage)</p>
+  <p><b>2-Step Challenge:</b> Same as 1-Step. Biggest trade ≤ <b>45% of Profit Target</b>. Profit Target = Balance × 8%.</p>
+</div>
+
+  </div>  <script>
+    function calculate() {
+      const type = document.getElementById('accountType').value;
+      const balance = parseFloat(document.getElementById('balance').value);
+      const profit = parseFloat(document.getElementById('profit').value);
+      const biggest = parseFloat(document.getElementById('biggest').value);
+      let result = "";
+
+      if (!balance || !biggest || (type === "instant" && !profit)) {
+        document.getElementById('output').innerHTML = "⚠️ Please fill all required fields.";
+        return;
+      }
+
+      if (type === "instant") {
+        const limit = profit * 0.15;
+        if (biggest <= limit) {
+          result = `✅ Pass! Biggest trade ($${biggest}) ≤ 15% ($${limit.toFixed(2)}) of total profit.`;
+          document.getElementById('output').className = "result pass";
+        } else {
+          result = `❌ Fail! Biggest trade ($${biggest}) exceeds 15% ($${limit.toFixed(2)}) of total profit.`;
+          document.getElementById('output').className = "result fail";
+        }
+      } else {
+        const profitTarget = balance * 0.08;
+        const limit = profitTarget * 0.45;
+        if (biggest <= limit) {
+          result = `✅ Pass! Biggest trade ($${biggest}) ≤ 45% ($${limit.toFixed(2)}) of profit target ($${profitTarget.toFixed(2)}).`;
+          document.getElementById('output').className = "result pass";
+        } else {
+          result = `❌ Fail! Biggest trade ($${biggest}) exceeds 45% ($${limit.toFixed(2)}) of profit target ($${profitTarget.toFixed(2)}).`;
+          document.getElementById('output').className = "result fail";
+        }
+      }
+
+      document.getElementById('output').innerHTML = result;
+    }
+  </script></body>
+</html>
